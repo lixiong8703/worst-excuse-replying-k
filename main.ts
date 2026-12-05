@@ -78,6 +78,20 @@
  *     delivers k. C17 also hits both bonuses: A1 (k is the punchline) and
  *     A2 (102 chars).
  *
+ * R3 final review (2026-12-05, independent reviewer, SHORT-REVIEW.md §4/§7):
+ *   The C17-vs-C05 final was re-judged criterion by criterion, in judge
+ *   order: criterion 2 (sharper joke) and criterion 5 (punchline landing)
+ *   are both on the champion's side; the champion's only losing criterion
+ *   is 4 (vividness), which is on the runner-up's side. Margin approx 2-3
+ *   (a clear win, not a rout) — and criterion 2 outranks criterion 4 in
+ *   the judge's order, so the final verdict stands. R3 also confirmed the
+ *   counts (102 chars / 18 words) and the full elimination chain, scored
+ *   R6 90/100, and left S-1 (two-run determinism, not yet re-run by the
+ *   reviewer) to be closed by a later step — the gate below now also
+ *   machine-checks the confirmed winning point (k itself as the punchline,
+ *   carried by the therapist/boundaries situation), so a future rewrite
+ *   cannot silently drop it.
+ *
  * Champion:   C17 — My therapist said to set boundaries, so I read your three paragraphs, felt everything, and set one: k.
  * Runner-up:  C05 — My brain treated your message like terms and conditions — scrolled to the bottom, hit accept, and k was the signature.
  */
@@ -110,6 +124,23 @@ function gate(entry: string): void {
   }
   if (!entry.trimEnd().endsWith("k.")) {
     throw new Error("gate fail: entry must land its final beat on k");
+  }
+  // R4 regression anchor for the R3-confirmed winning point (SHORT-REVIEW.md
+  // §4): k itself must be the punchline. The final word, with trailing
+  // punctuation stripped, must be exactly "k" — so the entry ends on a "k"
+  // variant (k. / k! / k? / k) and carries the therapist/boundaries
+  // situation anchors checked above. This survives a punctuation change
+  // where the exact "k." check alone would be brittle, and it fails any
+  // rewrite whose last beat is a noun about k instead of k itself.
+  const finalWord = entry
+    .trim()
+    .split(/\s+/)
+    .pop()
+    ?.replace(/[.!?]+$/, "");
+  if (finalWord !== "k") {
+    throw new Error(
+      "gate fail: entry must end with a k variant as its punchline (final word must be k)",
+    );
   }
   if (entry.includes("\n") || entry.includes("\r")) {
     throw new Error("gate fail: entry must be a single line");
